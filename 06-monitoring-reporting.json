@@ -1,0 +1,843 @@
+{
+  "name": "Monitoring, Reporting & Scheduling",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -912,
+        176
+      ],
+      "id": "256ff857-b81f-4678-9df9-b1e2f0634e81",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst execution = input.execution || {};\nconst trigger = input.trigger || {};\nconst rawError = execution.error || trigger.error || input.error || {};\n\nlet details = {};\nlet message = typeof rawError === 'string' ? rawError : (rawError.message || 'Unknown error');\n\ntry {\n  details = JSON.parse(message);\n  if (details && typeof details === 'object') {\n    message = details.error_message || details.error || message;\n  } else {\n    details = {};\n  }\n} catch {}\n\nmessage = String(message);\n\nconst workflow = details.workflow || input.workflow?.name || 'Unknown Workflow';\nconst node = details.failed_node || details.node || execution.lastNodeExecuted || rawError.node?.name || 'Unknown Node';\nconst text = (message + ' ' + (rawError.description || '')).toLowerCase();\nconst nodeName = String(node).toLowerCase();\n\nlet error_type = 'UNKNOWN_ERROR';\nlet severity = 'high';\n\nif (/unauthorized|forbidden|invalid credentials|authentication|invalid api key|401|403/.test(text)) {\n  error_type = 'AUTH_ERROR';\n  severity = 'critical';\n} else if (/insufficient.quota|quota exceeded|billing|payment required/.test(text)) {\n  error_type = 'QUOTA_EXCEEDED';\n  severity = 'critical';\n} else if (/rate.limit|too many requests|429/.test(text)) {\n  error_type = 'RATE_LIMIT';\n  severity = 'medium';\n} else if (/timeout|timed out|etimedout/.test(text)) {\n  error_type = 'TIMEOUT';\n  severity = 'medium';\n} else if (/gmail|send email|reply in thread|smtp/.test(nodeName)) {\n  error_type = 'EMAIL_ERROR';\n  severity = 'high';\n} else if (/sheet|crm|update lead|log sent|get lead info|getting info|suppression|outreach log|today.s messages/.test(nodeName)) {\n  error_type = 'CRM_ERROR';\n  severity = 'high';\n} else if (/agent|openai|gemini|model|draft email|review email|qualifier|extractor|parser/.test(nodeName)) {\n  error_type = 'AI_ERROR';\n  severity = 'medium';\n} else if (/validation|invalid input|missing required/.test(text)) {\n  error_type = 'VALIDATION_ERROR';\n  severity = 'low';\n}\n\nreturn [{\n  json: {\n    lead_id: details.lead_id || input.lead_id || '',\n    workflow,\n    node,\n    execution_id: String(execution.id || details.execution_id || ''),\n    error: message,\n    created_at: $now.toISO(),\n    error_type,\n    severity,\n    notify_team: ['high', 'critical'].includes(severity)\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -656,
+        176
+      ],
+      "id": "143d2170-6f8e-4b07-9d8e-2142e2f8e08f",
+      "name": "Analyze Error"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "CRM"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1456769294,
+          "mode": "list",
+          "cachedResultName": "Errors"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "lead_id": "={{ $json.lead_id }}",
+            "workflow": "={{ $json.workflow }}",
+            "node": "={{ $json.node }}",
+            "execution_id": "={{ $json.execution_id }}",
+            "error": "={{ $json.error }}",
+            "created_at": "={{ $json.created_at }}",
+            "error_type": "={{ $json.error_type }}",
+            "severity": "={{ $json.severity }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "execution_id",
+              "displayName": "execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "error",
+              "displayName": "error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "error_type",
+              "displayName": "error_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "severity",
+              "displayName": "severity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -432,
+        176
+      ],
+      "id": "97191a30-7c6a-4242-b59c-cac1874bc264",
+      "name": "Log Error",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "93a7b651-ef32-4b39-a701-7e12c9d82102",
+              "leftValue": "={{ $('Analyze Error').first().json.notify_team }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -176,
+        160
+      ],
+      "id": "ac816a51-3bed-4e24-a82c-7c73bc27f9cd",
+      "name": "Should Notify?"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "all-besho"
+        },
+        "text": "=🚨 *System Error Alert*\n\n*Severity:* {{ $('Analyze Error').first().json.severity.toUpperCase() }}\n*Error Type:* {{ $('Analyze Error').first().json.error_type }}\n\n*Workflow:* {{ $('Analyze Error').first().json.workflow }}\n*Node:* {{ $('Analyze Error').first().json.node }}\n*Lead ID:* {{ $('Analyze Error').first().json.lead_id || 'N/A' }}\n*Execution ID:* {{ $('Analyze Error').first().json.execution_id || 'N/A' }}\n\n*Error Details:*\n{{ $('Analyze Error').first().json.error }}\n\n*Time:* {{ $('Analyze Error').first().json.created_at }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "784f8321-99bb-4168-a2dd-3669b7391c02",
+      "name": "Notify Team",
+      "webhookId": "5c6b38d5-208a-4bfc-8689-c296f85fc7e8"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "text": "=🚨 *CRITICAL — Error Logging Failed*\n\nThe system failed to record an error in the CRM.\n\n*Original Workflow:* {{ $('Analyze Error').first().json.workflow }}\n*Original Node:* {{ $('Analyze Error').first().json.node }}\n*Lead ID:* {{ $('Analyze Error').first().json.lead_id || 'N/A' }}\n*Execution ID:* {{ $('Analyze Error').first().json.execution_id || 'N/A' }}\n\n*Original Error:*\n{{ $('Analyze Error').first().json.error }}\n\n*Logging Error:*\n{{ $json.error?.message || JSON.stringify($json.error || 'Unknown error') }}\n\n*Time:* {{ $now.toISO() }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        320
+      ],
+      "id": "63304dec-4c1c-40de-beb3-bb566e21b242",
+      "name": "Notify Logging Failure",
+      "webhookId": "0b7f7303-50e7-49ef-b47b-06ff78ed300e",
+      "disabled": true
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        0,
+        176
+      ],
+      "id": "afdae9bb-5f04-4b7e-8355-9ff2300aee41",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -928,
+        592
+      ],
+      "id": "a62f0620-2892-4d5f-9499-922c870cd69d",
+      "name": "Weekly Schedule"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -928,
+        800
+      ],
+      "id": "480157d5-e88b-4d64-a033-ea5577408056",
+      "name": "Manual Test",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -448,
+        592
+      ],
+      "id": "df78f9fb-6e55-4484-84d1-aa340b757826",
+      "name": "Get Leads",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Messages",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -208,
+        592
+      ],
+      "id": "393b9379-d396-4c30-bab5-5bcba6f3fa81",
+      "name": "Get Messages",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Deals",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        32,
+        592
+      ],
+      "id": "470328b0-06a1-4ae5-a17b-294247ff92ae",
+      "name": "Get Deals",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Suppression",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        272,
+        592
+      ],
+      "id": "39c76746-b8dd-4b9c-8d34-5c2e5ff514d9",
+      "name": "Get Suppression",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Errors",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        512,
+        592
+      ],
+      "id": "13b01cd8-dd3d-4870-bd88-31d679d97b0b",
+      "name": "Get Errors",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "jsCode": "const zone = 'Africa/Cairo';\nconst end = $now.setZone(zone).startOf('week');\nconst start = end.minus({weeks:1});\nconst norm = v => String(v ?? '').trim().toLowerCase();\nconst rows = name => $(name).all().map(i=>i.json).filter(r=>Object.keys(r).some(k=>k!=='row_number' && String(r[k]??'').trim()!==''));\nconst inWeek = v => {const d=DateTime.fromISO(String(v??''),{zone}); return d.isValid && d.toMillis()>=start.toMillis() && d.toMillis()<end.toMillis();};\nconst leads=rows('Get Leads'), messages=rows('Get Messages'), deals=rows('Get Deals'), suppression=rows('Get Suppression'), errors=rows('Get Errors');\nconst weekly = r => r.filter(x=>inWeek(x.created_at));\nconst l=weekly(leads), m=weekly(messages), e=weekly(errors);\nconst sent=m.filter(x=>norm(x.direction)==='outbound' && norm(x.status)==='sent');\nconst inbound=m.filter(x=>norm(x.direction)==='inbound');\nconst unique = r => new Set(r.map(x=>norm(x.lead_id)).filter(Boolean));\nconst contacted=unique(sent), replied=unique(inbound);\nconst overlap=[...replied].filter(id=>contacted.has(id)).length;\nconst rate=contacted.size ? (100*overlap/contacted.size).toFixed(1)+'%' : 'N/A';\nconst countCat = c => l.filter(x=>norm(x.category)===c).length;\nconst hot=countCat('hot'),warm=countCat('warm'),cold=countCat('cold');\nconst datedCount = r => r.length && !r.some(x=>Object.hasOwn(x,'created_at')) ? 'N/A' : weekly(r).length;\nconst esc=v=>String(v??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));\nconst metric=(label,value)=>`<td width=\"50%\" style=\"padding:8px\"><table width=\"100%\" role=\"presentation\" style=\"background:#f1f5f9;border-radius:10px\"><tr><td style=\"padding:18px\"><div style=\"font-size:12px;color:#475569\">${esc(label)}</div><div style=\"font-size:30px;font-weight:bold;color:#0f172a\">${esc(value)}</div></td></tr></table></td>`;\nconst pair=(a,b,c,d)=>`<tr>${metric(a,b)}${metric(c,d)}</tr>`;\nconst line=(a,b)=>`<tr><td style=\"padding:10px;border-bottom:1px solid #e2e8f0\">${esc(a)}</td><td align=\"right\" style=\"padding:10px;border-bottom:1px solid #e2e8f0;font-weight:bold\">${esc(b)}</td></tr>`;\nconst section=(title,body)=>`<h2 style=\"font-size:17px;color:#0f172a;margin:26px 0 8px\">${esc(title)}</h2><table width=\"100%\" style=\"border-collapse:collapse;font-size:14px\">${body}</table>`;\nconst types={}; for(const x of e){const k=String(x.error_type||x.workflow||'Unclassified');types[k]=(types[k]||0)+1;}\nconst period=start.toFormat('dd LLL yyyy')+' – '+end.minus({days:1}).toFormat('dd LLL yyyy');\nconst html=`<div style=\"background:#e8eef5;padding:20px 8px;font-family:Arial,sans-serif;color:#334155\"><table role=\"presentation\" width=\"100%\" style=\"max-width:680px;margin:auto;background:#fff;border-radius:14px\" cellspacing=\"0\"><tr><td style=\"background:#10243e;color:white;padding:28px;border-radius:14px 14px 0 0\"><div style=\"font-size:11px;letter-spacing:2px;color:#7dd3fc\">B2B LEAD GENERATION &amp; OUTREACH</div><h1 style=\"font-size:26px;margin:12px 0\">Weekly Performance Report</h1><div style=\"color:#cbd5e1\">${period} · Cairo time</div></td></tr><tr><td style=\"padding:20px\"><table width=\"100%\" role=\"presentation\">${pair('New leads',l.length,'Emails sent',sent.length)}${pair('Leads replying',replied.size,'Same-week reply rate',rate)}${pair('Deals created',datedCount(deals),'System errors',e.length)}</table>${section('01 / Lead qualification',line('Hot',hot)+line('Warm',warm)+line('Cold',cold)+line('Other / unclassified',l.length-hot-warm-cold))}${section('02 / Outreach & engagement',line('Initial emails',sent.filter(x=>Number(x.step)===1).length)+line('First follow-ups',sent.filter(x=>Number(x.step)===2).length)+line('Final follow-ups',sent.filter(x=>Number(x.step)===3).length)+line('Unique leads contacted',contacted.size)+line('Inbound messages',inbound.length)+line('Contacted leads replying in same week',overlap))}${section('03 / Sales & compliance',line('Deal records created',datedCount(deals))+line('Suppression records added',datedCount(suppression))+line('Current suppression records (all time)',suppression.length))}${section('04 / System health',line('Total errors',e.length)+line('High / critical',e.filter(x=>['high','critical'].includes(norm(x.severity))).length)+Object.entries(types).sort((a,b)=>b[1]-a[1]).map(([k,v])=>line(k,v)).join(''))}<p style=\"font-size:12px;color:#64748b;line-height:1.6\">Reporting window: previous completed Monday–Sunday. Reply rate counts unique leads contacted and replying within that same week, not all historical replies. Lead categories reflect current CRM values. Deal and suppression counts use created_at where available; N/A means the timestamp field is unavailable. Suppression records are not necessarily unsubscribes.</p><p><a style=\"color:#0369a1\" href=\"https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit\">Open CRM dashboard</a></p></td></tr><tr><td style=\"background:#f1f5f9;padding:18px;text-align:center;font-size:11px;color:#64748b\">DEPI • Automated weekly pipeline report</td></tr></table></div>`;\nconst recipient=$('Report Settings').first().json.recipient;\nif(!recipient || recipient==='YOUR_EMAIL@example.com') throw new Error('Set the report recipient in Report Settings before sending.');\nreturn [{json:{recipient,subject:'Weekly Pipeline Report | '+period,html}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        752,
+        592
+      ],
+      "id": "f96544f8-9ff9-42ba-8bd1-f9d2ef0fb965",
+      "name": "Calculate KPIs and Build HTML"
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_EMAIL@example.com",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        992,
+        592
+      ],
+      "id": "1efa7c1a-184b-4288-9dc7-eeb33dc3c1e5",
+      "name": "Send Weekly Report",
+      "webhookId": "8fb1611f-5110-4cc8-9cba-6c72f8140b5a"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "id": "261e0372-fd75-40b6-a157-491a7bed2226",
+      "name": "Follow-up Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -944,
+        1040
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "CRM"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "63ae4b82-221a-4ae1-b751-930b5a9b6c2b",
+      "name": "Scheduler Get Leads",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -704,
+        1040
+      ],
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "CRM"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 116817207,
+          "mode": "list",
+          "cachedResultName": "Messages"
+        },
+        "options": {}
+      },
+      "id": "9ea51342-52cc-456b-b557-85f8422f28db",
+      "name": "Scheduler Get Messages",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -464,
+        1040
+      ],
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "CRM"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1250275021,
+          "mode": "list",
+          "cachedResultName": "Suppression"
+        },
+        "options": {}
+      },
+      "id": "020876fb-4694-4f6c-8543-ae9b8986e0f0",
+      "name": "Scheduler Get Suppression",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -224,
+        1040
+      ],
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const norm = v => String(v ?? '').trim().toLowerCase();\nconst rows = name => $(name).all().map(i => i.json);\nconst leads = rows('Scheduler Get Leads');\nconst messages = rows('Scheduler Get Messages');\nconst suppressed = new Set(rows('Scheduler Get Suppression').map(r => norm(r.email)).filter(Boolean));\nconst now = $now.setZone('Africa/Cairo');\n\nconst history = new Map();\n\nfor (const m of messages) {\n  const id = String(m.lead_id ?? '').trim();\n  if (!id) continue;\n  if (!history.has(id)) history.set(id, []);\n  history.get(id).push(m);\n}\n\nconst seen = new Set();\nconst result = [];\n\nfor (const l of leads) {\n  const id = String(l.lead_id ?? '').trim();\n  const email = norm(l.email);\n  const sequence = norm(l.sequence_status);\n\n  if (!id || seen.has(id) || !email || suppressed.has(email)) continue;\n\n  if (!['active', 'deferred'].includes(sequence)) continue;\n\n  if (['replied','interested','opted_out','not_interested','rejected','unsubscribed','error','no_response'].includes(norm(l.status))) continue;\n\n  const raw = String(l.next_followup ?? '').trim();\n  if (!raw) continue;\n\n  let due = DateTime.fromFormat(raw, 'yyyy-MM-dd H:mm:ss', {zone:'Africa/Cairo'});\n\n  if (!due.isValid) due = DateTime.fromFormat(raw, 'yyyy-MM-dd H:mm', {zone:'Africa/Cairo'});\n  if (!due.isValid) due = DateTime.fromISO(raw, {zone:'Africa/Cairo'});\n\n  if (!due.isValid || due.toMillis() > now.toMillis()) continue;\n\n  const h = history.get(id) ?? [];\n\n  // Stop on real replies, except Out of Office\n  if (h.some(m =>\n    norm(m.direction) === 'inbound' &&\n    norm(m.intent) !== 'out_of_office'\n  )) continue;\n\n  if (h.some(m => norm(m.status) === 'needs_review' && norm(m['reviewed?'] ?? m[' reviewed?']) !== 'true')) continue;\n\n  const sent = h.filter(m => norm(m.direction) === 'outbound' && norm(m.status) === 'sent');\n\n  const steps = [...new Set(sent.map(m => Number(m.step)))].sort((a,b)=>a-b);\n\n  if (steps.some((s,i)=>s !== i+1) || sent.length !== steps.length || steps.length >= 3) continue;\n\n  if (sequence === 'active' && steps.length === 0) continue;\n\n  if (!String(l.recommended_service ?? '').trim()) continue;\n\n  seen.add(id);\n\n  result.push({json:{...l, lead_id:id, email, is_followup:steps.length > 0}});\n}\n\nreturn result;"
+      },
+      "id": "2cb38bd5-586d-452a-ae16-5351f359972f",
+      "name": "Filter Eligible Leads",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        16,
+        1040
+      ],
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "920b4d58-5180-40e0-baef-e6283a499d83",
+      "name": "Loop Scheduled Leads",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        256,
+        1040
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "YOUR_IMPORTED_WORKFLOW_ID",
+          "mode": "id",
+          "cachedResultName": "Outreach Engine"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "6a6e9955-1247-4cd4-9e4b-804d36f9c495",
+      "name": "Execute Scheduled M04",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        496,
+        1168
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Analyze Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze Error": {
+      "main": [
+        [
+          {
+            "node": "Log Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Error": {
+      "main": [
+        [
+          {
+            "node": "Should Notify?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notify Logging Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Should Notify?": {
+      "main": [
+        [
+          {
+            "node": "Notify Team",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Weekly Schedule": {
+      "main": [
+        [
+          {
+            "node": "Get Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test": {
+      "main": [
+        [
+          {
+            "node": "Get Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Leads": {
+      "main": [
+        [
+          {
+            "node": "Get Messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Messages": {
+      "main": [
+        [
+          {
+            "node": "Get Deals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Deals": {
+      "main": [
+        [
+          {
+            "node": "Get Suppression",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Suppression": {
+      "main": [
+        [
+          {
+            "node": "Get Errors",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Errors": {
+      "main": [
+        [
+          {
+            "node": "Calculate KPIs and Build HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate KPIs and Build HTML": {
+      "main": [
+        [
+          {
+            "node": "Send Weekly Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Follow-up Schedule": {
+      "main": [
+        [
+          {
+            "node": "Scheduler Get Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scheduler Get Leads": {
+      "main": [
+        [
+          {
+            "node": "Scheduler Get Messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scheduler Get Messages": {
+      "main": [
+        [
+          {
+            "node": "Scheduler Get Suppression",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scheduler Get Suppression": {
+      "main": [
+        [
+          {
+            "node": "Filter Eligible Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Eligible Leads": {
+      "main": [
+        [
+          {
+            "node": "Loop Scheduled Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Scheduled Leads": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Execute Scheduled M04",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Scheduled M04": {
+      "main": [
+        [
+          {
+            "node": "Loop Scheduled Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "cc5d369df4a3e038aa1bc698abdb8a6b493abcefde4ee0ee28525eefde5c7b75"
+  },
+  "nodeGroups": [],
+  "tags": []
+}
