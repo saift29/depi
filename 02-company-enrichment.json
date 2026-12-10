@@ -9,10 +9,10 @@
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
       "position": [
-        -4272,
-        560
+        5344,
+        880
       ],
-      "id": "8f364282-eb54-41a5-8293-fb2f9a356603"
+      "id": "b339abf0-343b-4c58-bde3-2628cc7799e9"
     },
     {
       "parameters": {
@@ -22,10 +22,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -3984,
-        560
+        5632,
+        880
       ],
-      "id": "893b5ed1-b7ef-445c-a587-a868db0222bf"
+      "id": "1009f4b4-99c0-4cfc-a3ce-f2bbc6cfee07"
     },
     {
       "parameters": {
@@ -56,10 +56,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        -3760,
-        560
+        5856,
+        880
       ],
-      "id": "a5222230-a6a8-4de0-b415-d75121a818f0"
+      "id": "393a21c0-5c43-4e17-b28a-22809fa49472"
     },
     {
       "parameters": {
@@ -84,10 +84,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -3536,
-        448
+        6080,
+        768
       ],
-      "id": "22fd739a-d9ea-43a7-90d6-6752b7a059c1",
+      "id": "fbe18f77-1e1d-4637-8c2e-5349c0d4b0c2",
       "retryOnFail": true,
       "maxTries": 3,
       "waitBetweenTries": 2000,
@@ -101,10 +101,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -2448,
-        448
+        7168,
+        768
       ],
-      "id": "81f701b6-a6fc-4e11-a54c-45056bfc28f2"
+      "id": "431db094-b0c3-427c-bc9f-27f55e9b2b69"
     },
     {
       "parameters": {
@@ -135,10 +135,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        -2224,
-        448
+        7392,
+        768
       ],
-      "id": "0251c4cc-ec8c-4b54-aa28-7de134ac88d4"
+      "id": "49c5e887-9a85-4b56-b405-1fbc248d06b0"
     },
     {
       "parameters": {
@@ -148,10 +148,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -1536,
-        432
+        8080,
+        752
       ],
-      "id": "d41e280e-7298-4df8-9011-26b4b5f2aeda",
+      "id": "01488898-9d73-4715-a627-7f6e82f61303",
       "retryOnFail": false
     },
     {
@@ -183,10 +183,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        -1264,
-        432
+        8352,
+        752
       ],
-      "id": "f8f9a821-a8d8-4cc1-b262-89940593a1d6"
+      "id": "83f72b6a-11fd-44e4-ad52-6425f359f04a"
     },
     {
       "parameters": {
@@ -196,10 +196,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -736,
-        448
+        8880,
+        768
       ],
-      "id": "a1077e2e-1735-477e-8372-fd655d69f00a"
+      "id": "95a7dde5-f761-4971-a3cf-e4e67fc64ee5"
     },
     {
       "parameters": {
@@ -230,10 +230,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        -512,
-        448
+        9104,
+        768
       ],
-      "id": "922fc584-9bb0-488d-b49e-c41736c6e2fe"
+      "id": "3a70919b-00c0-4516-895b-94bb194a9fd0"
     },
     {
       "parameters": {
@@ -245,10 +245,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        -304,
-        160
+        9312,
+        480
       ],
-      "id": "6b91d4f0-5275-469f-bcdf-13eb8aea81ba"
+      "id": "9ab21eaa-1888-48c7-8001-5b0657d13d5f"
     },
     {
       "parameters": {
@@ -258,10 +258,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        0,
-        960
+        9616,
+        1280
       ],
-      "id": "cefbef0e-e857-4c2a-b9bf-1e557de2b5f0"
+      "id": "48d878a4-deae-4b99-9251-ce8da4a818bf"
     },
     {
       "parameters": {
@@ -271,10 +271,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -3328,
-        448
+        6288,
+        768
       ],
-      "id": "d2f4ccf8-7390-472a-8e49-52045b1a55e9"
+      "id": "8cd4e44a-e5db-4310-9640-a9e63cf5caf4"
     },
     {
       "parameters": {
@@ -305,10 +305,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        -3104,
-        448
+        6512,
+        768
       ],
-      "id": "0c2eafd0-013d-4582-a815-98a496ddd3d4"
+      "id": "435eb5d8-8bb5-4b2e-837e-2d2a0758cc18"
     },
     {
       "parameters": {
@@ -318,10 +318,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -2880,
-        320
+        6736,
+        640
       ],
-      "id": "05171b37-fa39-4adf-878f-b1c9923d18d9"
+      "id": "243b2bd1-0482-4d4c-a9b8-7539d23805c2"
     },
     {
       "parameters": {
@@ -346,10 +346,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -2656,
-        320
+        6960,
+        640
       ],
-      "id": "6a060116-eba0-462d-adec-2a14f88d1e50",
+      "id": "0536dead-a08c-4f23-b190-bce9a910a238",
       "retryOnFail": true,
       "maxTries": 3,
       "waitBetweenTries": 2000,
@@ -373,10 +373,10 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.9,
       "position": [
-        -1936,
-        432
+        7680,
+        752
       ],
-      "id": "23a00f82-225f-440b-979b-d2752ebc67ef",
+      "id": "6e90bb20-56db-42d7-986e-c723c1b95ae8",
       "name": "Basic LLM Chain",
       "retryOnFail": true,
       "waitBetweenTries": 2000
@@ -399,10 +399,10 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.9,
       "position": [
-        -1040,
-        448
+        8576,
+        768
       ],
-      "id": "cbb17b83-8577-45be-acce-9b75c3b9e8f2",
+      "id": "7e082fc4-8b43-4b2b-a86b-340238bb4b76",
       "name": "Basic LLM Chain1",
       "retryOnFail": true,
       "waitBetweenTries": 2000
@@ -421,10 +421,10 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.3,
       "position": [
-        -2016,
-        608
+        7600,
+        928
       ],
-      "id": "89eb5027-9bc9-43d9-833b-2c278883282a",
+      "id": "cd81b80c-d953-4231-bf08-c658f0d6afe2",
       "name": "OpenAI Chat Model"
     },
     {
@@ -441,10 +441,10 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.3,
       "position": [
-        -1136,
-        640
+        8480,
+        960
       ],
-      "id": "3b13e067-cd61-4ece-8edb-52b3662d8769",
+      "id": "5dd5ca64-7721-46a5-b687-0b3f017a6c06",
       "name": "OpenAI Chat Model1"
     },
     {
@@ -461,10 +461,10 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.3,
       "position": [
-        -1824,
-        608
+        7792,
+        928
       ],
-      "id": "b1ecfd1e-c162-4f11-9253-791a5d506d35",
+      "id": "40cf2504-4eab-48dc-9e6f-a2ba498ad6bb",
       "name": "OpenAI Chat Model2"
     },
     {
@@ -474,10 +474,10 @@
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
       "position": [
-        -1648,
-        608
+        7968,
+        928
       ],
-      "id": "64466dc7-f8b6-4ec9-bddb-4ad64476efb6",
+      "id": "1c459481-c252-4d6a-b4c2-2815bd8e6181",
       "name": "Structured Output Parser"
     },
     {
@@ -494,10 +494,10 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.3,
       "position": [
-        -944,
-        640
+        8672,
+        960
       ],
-      "id": "b68beb74-2bf2-4717-bd73-42e0bdff0946",
+      "id": "3fd94c5d-6b2c-4268-8ea8-c7e443e4c380",
       "name": "OpenAI Chat Model3"
     },
     {
@@ -507,10 +507,10 @@
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
       "position": [
-        -784,
-        624
+        8832,
+        944
       ],
-      "id": "5b3ee5c8-3b38-4646-956b-3f1ebf623658",
+      "id": "1fa06d5c-6439-4c22-bab9-803881710cc8",
       "name": "Structured Output Parser1"
     },
     {
@@ -518,15 +518,13 @@
         "operation": "update",
         "documentId": {
           "__rl": true,
-          "value": "YOUR_GOOGLE_SHEET_ID",
-          "mode": "list",
-          "cachedResultName": "CRM"
+          "value": "YOUR_CRM_SPREADSHEET_ID",
+          "mode": "id"
         },
         "sheetName": {
           "__rl": true,
-          "value": 1052913330,
-          "mode": "list",
-          "cachedResultName": "Leads"
+          "value": "Leads",
+          "mode": "name"
         },
         "columns": {
           "mappingMode": "defineBelow",
@@ -765,19 +763,18 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        32,
-        272
+        9648,
+        592
       ],
-      "id": "3fd5429e-dac1-4df4-b121-06fde9ed0257",
+      "id": "a360fe76-226f-4167-b8c7-db533cf5a996",
       "name": "Update Enriched Lead"
     },
     {
       "parameters": {
         "workflowId": {
           "__rl": true,
-          "value": "YOUR_IMPORTED_WORKFLOW_ID",
-          "mode": "id",
-          "cachedResultName": "Lead Qualification"
+          "value": "YOUR_LEAD_QUALIFICATION_WORKFLOW_ID",
+          "mode": "id"
         },
         "workflowInputs": {
           "mappingMode": "defineBelow",
@@ -792,30 +789,14 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.4,
       "position": [
-        336,
-        224
+        9616,
+        320
       ],
-      "id": "5c3bb64c-e6e1-4dd8-a586-324d53b0ae6b",
+      "id": "c9b675a2-f57e-4c7f-9061-a699ab6691b4",
       "name": "Call 'Lead Qualification'"
     }
   ],
-  "pinData": {
-    "From Orchestrator": [
-      {
-        "json": {
-          "lead_id": "L-522",
-          "company": "Bourgeois Dental Clinic",
-          "email": "YOUR_EMAIL@example.com",
-          "website": "https://bourgeoisclinic.com",
-          "status": "validated",
-          "created_at": "2026-12-08 17:29:16"
-        },
-        "pairedItem": {
-          "item": 0
-        }
-      }
-    ]
-  },
+  "pinData": {},
   "connections": {
     "From Orchestrator": {
       "main": [
@@ -1101,13 +1082,7 @@
             "node": "Update Enriched Lead",
             "type": "main",
             "index": 0
-          }
-        ]
-      ]
-    },
-    "Update Enriched Lead": {
-      "main": [
-        [
+          },
           {
             "node": "Call 'Lead Qualification'",
             "type": "main",
@@ -1115,16 +1090,21 @@
           }
         ]
       ]
+    },
+    "Update Enriched Lead": {
+      "main": [
+        []
+      ]
     }
   },
-  "active": true,
+  "active": false,
   "settings": {
     "executionOrder": "v1",
-    "binaryMode": "separate"
-  },
-  "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "cc5d369df4a3e038aa1bc698abdb8a6b493abcefde4ee0ee28525eefde5c7b75"
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Africa/Cairo",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
   },
   "nodeGroups": [],
   "tags": []
