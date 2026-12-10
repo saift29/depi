@@ -8,10 +8,10 @@
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.3,
       "position": [
-        -3264,
-        512
+        208,
+        1056
       ],
-      "id": "a76e6555-4a87-4a0b-a4e7-c1c6e050f2eb",
+      "id": "6cbf2889-9dc5-447c-9996-213603b08c09",
       "name": "When Executed by Another Workflow"
     },
     {
@@ -33,10 +33,10 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.9,
       "position": [
-        -2192,
-        512
+        1280,
+        1056
       ],
-      "id": "d66eb571-1aa6-480b-ba07-6b224c6dfc1c",
+      "id": "0a2b890e-0761-4a3f-812f-1e396cc16c62",
       "retryOnFail": true,
       "waitBetweenTries": 2000,
       "onError": "continueRegularOutput"
@@ -49,10 +49,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -992,
-        208
+        2480,
+        752
       ],
-      "id": "040e74d5-bf50-49ad-9c46-fc7ea7c463c8"
+      "id": "7a59f765-9e9b-4f1f-b091-afbfa67743e2"
     },
     {
       "parameters": {
@@ -70,10 +70,10 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.3,
       "position": [
-        -2208,
-        688
+        1264,
+        1232
       ],
-      "id": "79d1b13c-dd3f-42f9-b286-edf08d9b62d1",
+      "id": "363995d2-e978-40c4-9082-0f8713b4c063",
       "name": "Evaluate ICP Primary1"
     },
     {
@@ -92,10 +92,10 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.3,
       "position": [
-        -2096,
-        688
+        1376,
+        1232
       ],
-      "id": "4a714e87-ed03-4f6a-bf9f-ef7be2064e13",
+      "id": "93f76f22-bd68-4062-8907-829298ad1e12",
       "name": "Evaluate ICP Fallback1"
     },
     {
@@ -107,10 +107,10 @@
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
       "position": [
-        -1968,
-        704
+        1504,
+        1248
       ],
-      "id": "f8167569-fbc1-47b9-b2d3-74e447781492"
+      "id": "5996412a-6166-4495-9ac3-e906ec9a08c3"
     },
     {
       "parameters": {
@@ -128,10 +128,10 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.3,
       "position": [
-        -1472,
-        688
+        2000,
+        1232
       ],
-      "id": "9e10479e-724d-4515-a25a-d62d450f9e8b",
+      "id": "4ed0fae2-f904-49e9-9a95-d8233e904b95",
       "name": "Evaluate ICP Retry Primary1"
     },
     {
@@ -150,10 +150,10 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.3,
       "position": [
-        -1312,
-        688
+        2160,
+        1232
       ],
-      "id": "77075077-08ea-4169-b9ef-58c857c50edb",
+      "id": "b9408079-c2f9-4802-a439-395ecd314a7d",
       "name": "Evaluate ICP Retry Fallback1"
     },
     {
@@ -165,10 +165,10 @@
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
       "position": [
-        -1168,
-        688
+        2304,
+        1232
       ],
-      "id": "374059d9-c36d-408a-9b0e-1ea70d239c7c"
+      "id": "1464aae4-5129-4f94-9d70-914a63a7fffa"
     },
     {
       "parameters": {
@@ -178,10 +178,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -976,
-        528
+        2496,
+        1072
       ],
-      "id": "9edbfcb5-6665-49e5-b33a-bae43c9399a8"
+      "id": "cd02ace1-183d-4723-829f-ae69fc463ceb"
     },
     {
       "parameters": {
@@ -191,24 +191,22 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -2992,
-        512
+        480,
+        1056
       ],
-      "id": "d457c5ce-d286-4e03-9838-61f5a3ffbaaa"
+      "id": "cfe2905e-0463-440c-95eb-8e58aca2fd99"
     },
     {
       "parameters": {
         "documentId": {
           "__rl": true,
-          "value": "YOUR_GOOGLE_SHEET_ID",
-          "mode": "list",
-          "cachedResultName": "CRM"
+          "value": "YOUR_CRM_SPREADSHEET_ID",
+          "mode": "id"
         },
         "sheetName": {
           "__rl": true,
-          "value": 1642453398,
-          "mode": "list",
-          "cachedResultName": "Settings"
+          "value": "Settings",
+          "mode": "name"
         },
         "filtersUI": {
           "values": []
@@ -218,10 +216,10 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        -2720,
-        512
+        752,
+        1056
       ],
-      "id": "e0f54a32-e043-4adf-83a0-df9aafc29f3b",
+      "id": "5045a3cd-56ff-4d03-826d-d2e3f29e3e81",
       "name": "Get System Settings",
       "alwaysOutputData": true,
       "retryOnFail": true,
@@ -237,10 +235,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -2448,
-        512
+        1024,
+        1056
       ],
-      "id": "3235f2ae-5c61-4f8a-a38e-edd7b95eb797"
+      "id": "d4a4588e-c446-4ef9-be40-546d942b109a"
     },
     {
       "parameters": {
@@ -250,10 +248,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -1872,
-        512
+        1600,
+        1056
       ],
-      "id": "f0ec91ba-c299-40e5-9145-9504a06a09f2"
+      "id": "9f68ee11-7250-4dd3-91c5-2fec82058bd5"
     },
     {
       "parameters": {
@@ -284,25 +282,23 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        -1664,
-        512
+        1808,
+        1056
       ],
-      "id": "58aa05ed-3456-40df-84f0-ab132837b47e"
+      "id": "e0cd9e4f-3fda-4093-8f66-7ee33b373073"
     },
     {
       "parameters": {
         "operation": "update",
         "documentId": {
           "__rl": true,
-          "value": "YOUR_GOOGLE_SHEET_ID",
-          "mode": "list",
-          "cachedResultName": "CRM"
+          "value": "YOUR_CRM_SPREADSHEET_ID",
+          "mode": "id"
         },
         "sheetName": {
           "__rl": true,
-          "value": 1052913330,
-          "mode": "list",
-          "cachedResultName": "Leads"
+          "value": "Leads",
+          "mode": "name"
         },
         "columns": {
           "mappingMode": "defineBelow",
@@ -542,10 +538,10 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        -656,
-        208
+        2816,
+        752
       ],
-      "id": "7a9dccbd-9590-4739-b3c2-1b1c6eec8496",
+      "id": "4890fcce-ccaf-4fc4-8ccd-9b9ab9615dd0",
       "name": "Update CRM",
       "retryOnFail": true,
       "maxTries": 3,
@@ -561,10 +557,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        -432,
-        208
+        3040,
+        752
       ],
-      "id": "cb99d4d5-fa4f-4925-b930-93c9d281e8ec"
+      "id": "3ec30c60-b4cd-4390-a76d-2c639403db23"
     },
     {
       "parameters": {
@@ -650,10 +646,10 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.4,
       "position": [
-        -208,
-        192
+        3264,
+        736
       ],
-      "id": "23fe628e-5678-442e-83ca-bca8e0108a7b",
+      "id": "b56774b2-9933-4f15-b1a1-e582898c5027",
       "name": "Route Lead"
     },
     {
@@ -675,114 +671,91 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.9,
       "position": [
-        -1408,
-        528
+        2064,
+        1072
       ],
-      "id": "f494b45b-d22f-4003-b0c6-0dc8531ed7a0",
+      "id": "3e0d40a5-a4b8-4584-95eb-fa344cddba3a",
       "retryOnFail": true,
       "waitBetweenTries": 2000,
       "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "YOUR_OUTREACH_ENGINE_WORKFLOW_ID",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        3456,
+        752
+      ],
+      "id": "ace9998a-ab67-49f5-9120-3d5a3816dfc9",
+      "name": "Call 'Graduation Project (M04)'"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "YOUR_REPLY_SALES_MANAGEMENT_WORKFLOW_ID",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        3472,
+        544
+      ],
+      "id": "91412b61-5800-4ea3-bc25-6a2c48a1adac",
+      "name": "Call 'M05-Reply & Sales Management'"
     },
     {
       "parameters": {},
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
-        -16,
-        416
+        3456,
+        960
       ],
-      "id": "56a02b39-1425-4595-8b48-88bb10b50234",
+      "id": "12a26fda-7163-4601-a896-149e79d7b239",
       "name": "No Operation, do nothing"
-    },
-    {
-      "parameters": {
-        "workflowId": {
-          "__rl": true,
-          "value": "YOUR_IMPORTED_WORKFLOW_ID",
-          "mode": "id",
-          "cachedResultName": "Reply & Sales Management"
-        },
-        "workflowInputs": {
-          "mappingMode": "defineBelow",
-          "value": {},
-          "matchingColumns": [],
-          "schema": [],
-          "attemptToConvertTypes": false,
-          "convertFieldsToString": true
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1.4,
-      "position": [
-        96,
-        -64
-      ],
-      "id": "3e00dbbd-79f7-42e4-9a12-987b9cce9dd5",
-      "name": "Call 'Reply & Sales Management'"
-    },
-    {
-      "parameters": {
-        "workflowId": {
-          "__rl": true,
-          "value": "YOUR_IMPORTED_WORKFLOW_ID",
-          "mode": "id",
-          "cachedResultName": "Outreach Engine"
-        },
-        "workflowInputs": {
-          "mappingMode": "defineBelow",
-          "value": {},
-          "matchingColumns": [],
-          "schema": [],
-          "attemptToConvertTypes": false,
-          "convertFieldsToString": true
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1.4,
-      "position": [
-        96,
-        192
-      ],
-      "id": "f527e2a1-9389-4408-acb5-b64b2b5b794a",
-      "name": "Call 'Outreach Engine'"
     }
   ],
-  "pinData": {
-    "When Executed by Another Workflow": [
-      {
-        "json": {
-          "lead_id": "L-522",
-          "industry": "Healthcare - Dental Services",
-          "location": "1st Floor, Office No. 5, Indigo Sky Building, Sheikh Zayed Road, Exit 41, Al Thanya St, Dubai, UAE",
-          "description": "Bourgeois Dental Clinic in Dubai offers general, cosmetic, restorative, orthodontic, and pediatric dental services, utilizing advanced technology and personalized care for patients of all ages.",
-          "services": [
-            "General Dentistry",
-            "Cosmetic Dentistry",
-            "Orthodontics",
-            "Implant Dentistry",
-            "Pediatric Dentistry"
-          ],
-          "opportunities": [
-            "Implement AI-powered chatbots on the website and WhatsApp for answering patient FAQs, treatment inquiries, and guiding appointment bookings.",
-            "Automate appointment scheduling, confirmations, and reminders via SMS, WhatsApp, and email to reduce no-shows and manual administrative work.",
-            "Automate lead capture and qualification from website forms and chatbots, routing high-potential inquiries directly to the clinic team.",
-            "Integrate customer follow-up systems to automatically prompt for post-visit reviews and send care instructions.",
-            "Streamline administrative workflows by automating standard reporting on appointments, patient engagement, and service demand."
-          ],
-          "sources": [
-            "https://bourgeoisclinic.com/"
-          ],
-          "status": "enriched"
-        },
-        "pairedItem": {
-          "item": 0
-        }
-      }
-    ]
-  },
+  "pinData": {},
   "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Validate Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Evaluate ICP": {
       "main": [
         [
@@ -802,7 +775,8 @@
             "type": "main",
             "index": 0
           }
-        ]
+        ],
+        []
       ]
     },
     "Evaluate ICP Primary1": {
@@ -879,7 +853,8 @@
             "type": "main",
             "index": 0
           }
-        ]
+        ],
+        []
       ]
     },
     "Validate Input": {
@@ -890,7 +865,8 @@
             "type": "main",
             "index": 0
           }
-        ]
+        ],
+        []
       ]
     },
     "Get System Settings": {
@@ -901,7 +877,8 @@
             "type": "main",
             "index": 0
           }
-        ]
+        ],
+        []
       ]
     },
     "Prepare & Validate Settings": {
@@ -912,7 +889,8 @@
             "type": "main",
             "index": 0
           }
-        ]
+        ],
+        []
       ]
     },
     "Validate AI Output": {
@@ -923,7 +901,8 @@
             "type": "main",
             "index": 0
           }
-        ]
+        ],
+        []
       ]
     },
     "Valid Output?": {
@@ -952,7 +931,8 @@
             "type": "main",
             "index": 0
           }
-        ]
+        ],
+        []
       ]
     },
     "Prepare Routing Payload": {
@@ -970,14 +950,14 @@
       "main": [
         [
           {
-            "node": "Call 'Reply & Sales Management'",
+            "node": "Call 'M05-Reply & Sales Management'",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Call 'Outreach Engine'",
+            "node": "Call 'Graduation Project (M04)'",
             "type": "main",
             "index": 0
           }
@@ -1001,27 +981,16 @@
           }
         ]
       ]
-    },
-    "When Executed by Another Workflow": {
-      "main": [
-        [
-          {
-            "node": "Validate Input",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
     }
   },
-  "active": true,
+  "active": false,
   "settings": {
     "executionOrder": "v1",
-    "binaryMode": "separate"
-  },
-  "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "cc5d369df4a3e038aa1bc698abdb8a6b493abcefde4ee0ee28525eefde5c7b75"
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Africa/Cairo",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
   },
   "nodeGroups": [],
   "tags": []

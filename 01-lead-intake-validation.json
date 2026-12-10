@@ -31,36 +31,33 @@
       "type": "n8n-nodes-base.formTrigger",
       "typeVersion": 2.6,
       "position": [
-        -1792,
-        192
+        -96,
+        112
       ],
-      "id": "cb53a1fa-8904-4301-b7b3-c8ca2e4ee635",
-      "name": "Lead intake",
-      "webhookId": "6eb78204-634a-4126-b233-bde8b0bf7740"
+      "id": "6cd0ad61-ba82-48a6-ba5d-8af5ff96091f",
+      "name": "Lead intake"
     },
     {
       "parameters": {
         "documentId": {
           "__rl": true,
-          "value": "YOUR_GOOGLE_SHEET_ID",
-          "mode": "list",
-          "cachedResultName": "CRM"
+          "value": "YOUR_CRM_SPREADSHEET_ID",
+          "mode": "id"
         },
         "sheetName": {
           "__rl": true,
-          "value": 1538389591,
-          "mode": "list",
-          "cachedResultName": "Suppression"
+          "value": "Suppression",
+          "mode": "name"
         },
         "options": {}
       },
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        -672,
-        96
+        1024,
+        16
       ],
-      "id": "daa71fff-446c-4393-b1e5-d1d655aa073d",
+      "id": "cf94873d-71d2-44b1-a64e-58bbc795dd15",
       "name": "Get Suppression List",
       "alwaysOutputData": true,
       "retryOnFail": true,
@@ -73,35 +70,33 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -448,
-        96
+        1248,
+        16
       ],
-      "id": "48e4f466-c333-4db8-92f7-4828b61396e1",
+      "id": "bf7de4a0-d042-4d48-afdb-f6e408cf9299",
       "name": "Check Duplicate & Suppression"
     },
     {
       "parameters": {
         "documentId": {
           "__rl": true,
-          "value": "YOUR_GOOGLE_SHEET_ID",
-          "mode": "list",
-          "cachedResultName": "CRM"
+          "value": "YOUR_CRM_SPREADSHEET_ID",
+          "mode": "id"
         },
         "sheetName": {
           "__rl": true,
-          "value": 237965663,
-          "mode": "list",
-          "cachedResultName": "Leads"
+          "value": "Leads",
+          "mode": "name"
         },
         "options": {}
       },
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        -896,
-        96
+        800,
+        16
       ],
-      "id": "73c3e11c-47c9-487f-a89e-7f896f4ca2d3",
+      "id": "f4da9db9-8943-4814-be25-f2d64ee89821",
       "name": "Get Existing Leads",
       "alwaysOutputData": true,
       "retryOnFail": true,
@@ -113,15 +108,13 @@
         "operation": "append",
         "documentId": {
           "__rl": true,
-          "value": "YOUR_GOOGLE_SHEET_ID",
-          "mode": "list",
-          "cachedResultName": "CRM"
+          "value": "YOUR_CRM_SPREADSHEET_ID",
+          "mode": "id"
         },
         "sheetName": {
           "__rl": true,
-          "value": 237965663,
-          "mode": "list",
-          "cachedResultName": "Leads"
+          "value": "Leads",
+          "mode": "name"
         },
         "columns": {
           "mappingMode": "defineBelow",
@@ -316,10 +309,10 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        224,
-        0
+        1920,
+        -80
       ],
-      "id": "4792dff3-5812-4941-881e-41c8f1b574b6",
+      "id": "3c913755-a5bb-48e2-9641-e842c603f6e5",
       "name": "Save Validated Lead"
     },
     {
@@ -327,17 +320,18 @@
         "operation": "completion",
         "completionTitle": "Invalid Lead Data",
         "completionMessage": "={{ ({\n  missing_lead_id: 'An internal error occurred. Please try again.',\n  missing_company_name: 'Please enter a company name.',\n  invalid_email: 'Please enter a valid email address.',\n  invalid_website: 'Please enter a valid company website.'\n})[$json.rejection_reason] ?? 'Please check your submitted information.' }}",
-        "options": {}
+        "options": {
+          "appendAttribution": false
+        }
       },
       "type": "n8n-nodes-base.form",
       "typeVersion": 2.5,
       "position": [
-        -896,
-        256
+        800,
+        176
       ],
-      "id": "512a1a81-144e-4e9e-a4b4-e0d69f042c31",
-      "name": "Submission Rejected",
-      "webhookId": "86ba6265-4d14-401f-b48a-d536fdd2f31e"
+      "id": "714586bc-1a35-43b6-9118-c81153e701ba",
+      "name": "Submission Rejected"
     },
     {
       "parameters": {
@@ -386,10 +380,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        -1568,
-        192
+        128,
+        112
       ],
-      "id": "c3e76c4f-5609-49c4-bcee-3ac24040cd55",
+      "id": "b78cff37-403c-4d9a-b6e0-cd469b1a625f",
       "name": "Normalize Lead"
     },
     {
@@ -399,10 +393,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -1344,
-        192
+        352,
+        112
       ],
-      "id": "93625cd7-a4a5-48f6-8af3-57ba0a765771",
+      "id": "a73fbd80-773c-4e35-9212-a0b2b618a8d6",
       "name": "Validate Lead"
     },
     {
@@ -432,10 +426,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        -1120,
-        192
+        576,
+        112
       ],
-      "id": "daa2907e-4530-452f-917e-8d2846945ca5",
+      "id": "e10956a9-c90d-4e16-9fe7-8d2a0c5a9799",
       "name": "If"
     },
     {
@@ -466,10 +460,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        -224,
-        96
+        1472,
+        16
       ],
-      "id": "a6a8e468-daa0-4791-b56f-8c75b6940dfc",
+      "id": "4f482285-393f-4611-8c7e-bb1f4ed55c84",
       "name": "New & Allowed?"
     },
     {
@@ -477,17 +471,18 @@
         "operation": "completion",
         "completionTitle": "Lead Submission Rejected",
         "completionMessage": "={{ ({\n  duplicate_company: 'This company is already registered in our system.',\n  duplicate_email: 'This email is already registered in our system.',\n  suppressed_email: 'This email has opted out of communications.'\n})[$json.rejection_reason] ?? 'This lead cannot be accepted.' }}",
-        "options": {}
+        "options": {
+          "appendAttribution": false
+        }
       },
       "type": "n8n-nodes-base.form",
       "typeVersion": 2.5,
       "position": [
-        0,
-        208
+        1696,
+        128
       ],
-      "id": "38d12976-cd5f-4771-a4ff-987b6d7da493",
-      "name": "Lead Rejected",
-      "webhookId": "c538a554-2738-47e2-885d-a44e28d3f717"
+      "id": "f74d0071-d7c7-4a50-afb1-f7ce9f946e6a",
+      "name": "Lead Rejected"
     },
     {
       "parameters": {
@@ -536,19 +531,18 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        0,
-        0
+        1696,
+        -80
       ],
-      "id": "07aa6364-5171-45b2-9de0-b2a4d2fcbbeb",
+      "id": "29ed9455-1ee7-4bd8-ad8f-7a38f7a04ea7",
       "name": "Prepare Lead Record"
     },
     {
       "parameters": {
         "workflowId": {
           "__rl": true,
-          "value": "YOUR_IMPORTED_WORKFLOW_ID",
-          "mode": "id",
-          "cachedResultName": "Company Enrichment"
+          "value": "YOUR_COMPANY_ENRICHMENT_WORKFLOW_ID",
+          "mode": "id"
         },
         "workflowInputs": {
           "mappingMode": "defineBelow",
@@ -558,16 +552,34 @@
           "attemptToConvertTypes": false,
           "convertFieldsToString": true
         },
-        "options": {}
+        "options": {
+          "waitForSubWorkflow": false
+        }
       },
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.4,
       "position": [
-        448,
-        0
+        2144,
+        -80
       ],
-      "id": "015df865-09ba-412f-915c-c0eb8312af4a",
-      "name": "Call 'Company Enrichment'"
+      "id": "d0d2c580-b84a-4aa5-9f00-920dfb2b3d84",
+      "name": "Call 'M02 - Company Enrichment'"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Lead Submitted Successfully",
+        "completionMessage": "Your lead has been successfully registered and is now being processed.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        2368,
+        -80
+      ],
+      "id": "d3e5d678-e23b-4e4f-835b-2ff5af85a21a",
+      "name": "Submission Accepted"
     }
   ],
   "pinData": {},
@@ -599,6 +611,17 @@
         [
           {
             "node": "Get Suppression List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Validated Lead": {
+      "main": [
+        [
+          {
+            "node": "Call 'M02 - Company Enrichment'",
             "type": "main",
             "index": 0
           }
@@ -685,26 +708,36 @@
         ]
       ]
     },
-    "Save Validated Lead": {
+    "Call 'M02 - Company Enrichment'": {
       "main": [
         [
           {
-            "node": "Call 'Company Enrichment'",
+            "node": "Submission Accepted",
             "type": "main",
             "index": 0
           }
         ]
       ]
+    },
+    "Lead Rejected": {
+      "main": [
+        []
+      ]
+    },
+    "Submission Rejected": {
+      "main": [
+        []
+      ]
     }
   },
-  "active": true,
+  "active": false,
   "settings": {
     "executionOrder": "v1",
-    "binaryMode": "separate"
-  },
-  "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "cc5d369df4a3e038aa1bc698abdb8a6b493abcefde4ee0ee28525eefde5c7b75"
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Africa/Cairo",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
   },
   "nodeGroups": [],
   "tags": []

@@ -6,23 +6,23 @@
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
       "position": [
-        -912,
-        176
+        -272,
+        -112
       ],
-      "id": "256ff857-b81f-4678-9df9-b1e2f0634e81",
+      "id": "491bd5cd-91a8-4d72-83f1-c4a908d976ff",
       "name": "Error Trigger"
     },
     {
       "parameters": {
-        "jsCode": "const input = $input.first().json;\nconst execution = input.execution || {};\nconst trigger = input.trigger || {};\nconst rawError = execution.error || trigger.error || input.error || {};\n\nlet details = {};\nlet message = typeof rawError === 'string' ? rawError : (rawError.message || 'Unknown error');\n\ntry {\n  details = JSON.parse(message);\n  if (details && typeof details === 'object') {\n    message = details.error_message || details.error || message;\n  } else {\n    details = {};\n  }\n} catch {}\n\nmessage = String(message);\n\nconst workflow = details.workflow || input.workflow?.name || 'Unknown Workflow';\nconst node = details.failed_node || details.node || execution.lastNodeExecuted || rawError.node?.name || 'Unknown Node';\nconst text = (message + ' ' + (rawError.description || '')).toLowerCase();\nconst nodeName = String(node).toLowerCase();\n\nlet error_type = 'UNKNOWN_ERROR';\nlet severity = 'high';\n\nif (/unauthorized|forbidden|invalid credentials|authentication|invalid api key|401|403/.test(text)) {\n  error_type = 'AUTH_ERROR';\n  severity = 'critical';\n} else if (/insufficient.quota|quota exceeded|billing|payment required/.test(text)) {\n  error_type = 'QUOTA_EXCEEDED';\n  severity = 'critical';\n} else if (/rate.limit|too many requests|429/.test(text)) {\n  error_type = 'RATE_LIMIT';\n  severity = 'medium';\n} else if (/timeout|timed out|etimedout/.test(text)) {\n  error_type = 'TIMEOUT';\n  severity = 'medium';\n} else if (/gmail|send email|reply in thread|smtp/.test(nodeName)) {\n  error_type = 'EMAIL_ERROR';\n  severity = 'high';\n} else if (/sheet|crm|update lead|log sent|get lead info|getting info|suppression|outreach log|today.s messages/.test(nodeName)) {\n  error_type = 'CRM_ERROR';\n  severity = 'high';\n} else if (/agent|openai|gemini|model|draft email|review email|qualifier|extractor|parser/.test(nodeName)) {\n  error_type = 'AI_ERROR';\n  severity = 'medium';\n} else if (/validation|invalid input|missing required/.test(text)) {\n  error_type = 'VALIDATION_ERROR';\n  severity = 'low';\n}\n\nreturn [{\n  json: {\n    lead_id: details.lead_id || input.lead_id || '',\n    workflow,\n    node,\n    execution_id: String(execution.id || details.execution_id || ''),\n    error: message,\n    created_at: $now.toISO(),\n    error_type,\n    severity,\n    notify_team: ['high', 'critical'].includes(severity)\n  }\n}];"
+        "jsCode": "const input = $input.first().json;\nconst execution = input.execution || {};\nconst trigger = input.trigger || {};\nconst rawError =\n  execution.error || trigger.error || input.error || {};\n\nlet details = {};\n\nlet message = typeof rawError === 'string'\n  ? rawError\n  : (rawError.message || 'Unknown error');\n\n// Extract structured error details\ntry {\n  details = JSON.parse(message);\n} catch {\n  const start = message.indexOf('{');\n  const end = message.lastIndexOf('}');\n\n  if (start !== -1 && end > start) {\n    try {\n      details = JSON.parse(\n        message.slice(start, end + 1)\n      );\n    } catch {\n      details = {};\n    }\n  }\n}\n\nif (!details || typeof details !== 'object') {\n  details = {};\n}\n\n// Extract clean error message\nmessage = String(\n  details.error_message ||\n  details.error ||\n  message\n);\n\n// Extract workflow information\nconst workflow =\n  details.workflow ||\n  input.workflow?.name ||\n  'Unknown Workflow';\n\nconst node =\n  details.failed_node ||\n  details.node ||\n  execution.lastNodeExecuted ||\n  rawError.node?.name ||\n  'Unknown Node';\n\nconst lead_id = String(\n  details.lead_id ||\n  input.lead_id ||\n  ''\n);\n\nconst text = (\n  message + ' ' + (rawError.description || '')\n).toLowerCase();\n\nconst nodeName = String(node).toLowerCase();\n\nlet error_type = 'UNKNOWN_ERROR';\nlet severity = 'high';\n\n// Error classification\nif (/unauthorized|forbidden|invalid credentials|authentication|invalid api key|\\b401\\b|\\b403\\b/.test(text)) {\n  error_type = 'AUTH_ERROR';\n  severity = 'critical';\n\n} else if (/insufficient.quota|quota exceeded|billing|payment required/.test(text)) {\n  error_type = 'QUOTA_EXCEEDED';\n  severity = 'critical';\n\n} else if (/rate.limit|too many requests|\\b429\\b/.test(text)) {\n  error_type = 'RATE_LIMIT';\n  severity = 'medium';\n\n} else if (/timeout|timed out|etimedout/.test(text)) {\n  error_type = 'TIMEOUT';\n  severity = 'medium';\n\n} else if (/validation|invalid input|missing required/.test(text)) {\n  error_type = 'VALIDATION_ERROR';\n  severity = 'low';\n\n} else if (/usable website content|enrichment failed|scraping failed/.test(text) || /fail enrichment/.test(nodeName)) {\n  error_type = 'ENRICHMENT_ERROR';\n  severity = 'high';\n\n} else if (/gmail|send email|reply in thread|smtp/.test(nodeName)) {\n  error_type = 'EMAIL_ERROR';\n  severity = 'high';\n\n} else if (/sheet|crm|update lead|log sent|get lead info|getting info|suppression|outreach log|today.s messages/.test(nodeName)) {\n  error_type = 'CRM_ERROR';\n  severity = 'high';\n\n} else if (/agent|openai|gemini|model|draft email|review email|qualifier|extractor|parser/.test(nodeName)) {\n  error_type = 'AI_ERROR';\n  severity = 'medium';\n}\n\n// Prepare standardized error record\nreturn [{\n  json: {\n    lead_id,\n    workflow,\n    node,\n    execution_id: String(\n      execution.id || details.execution_id || ''\n    ),\n    error: message,\n    created_at: $now.toFormat('yyyy-MM-dd HH:mm:ss'),\n    error_type,\n    severity,\n    notify_team: ['high', 'critical'].includes(severity)\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -656,
-        176
+        -16,
+        -112
       ],
-      "id": "143d2170-6f8e-4b07-9d8e-2142e2f8e08f",
+      "id": "0cffcce1-3ea9-4c32-9cca-62d580d41c8e",
       "name": "Analyze Error"
     },
     {
@@ -30,15 +30,13 @@
         "operation": "append",
         "documentId": {
           "__rl": true,
-          "value": "YOUR_GOOGLE_SHEET_ID",
-          "mode": "list",
-          "cachedResultName": "CRM"
+          "value": "YOUR_CRM_SPREADSHEET_ID",
+          "mode": "id"
         },
         "sheetName": {
           "__rl": true,
-          "value": 1456769294,
-          "mode": "list",
-          "cachedResultName": "Errors"
+          "value": "Errors",
+          "mode": "name"
         },
         "columns": {
           "mappingMode": "defineBelow",
@@ -135,10 +133,10 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        -432,
-        176
+        208,
+        -112
       ],
-      "id": "97191a30-7c6a-4242-b59c-cac1874bc264",
+      "id": "9b7c8400-e161-487f-bba6-c83dc5ab799a",
       "name": "Log Error",
       "onError": "continueErrorOutput"
     },
@@ -170,21 +168,19 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        -176,
-        160
+        464,
+        -128
       ],
-      "id": "ac816a51-3bed-4e24-a82c-7c73bc27f9cd",
+      "id": "904f3fa3-3d72-46c9-ba88-36f839b3f6ab",
       "name": "Should Notify?"
     },
     {
       "parameters": {
-        "authentication": "oAuth2",
         "select": "channel",
         "channelId": {
           "__rl": true,
-          "value": "",
-          "mode": "list",
-          "cachedResultName": "all-besho"
+          "value": "YOUR_SYSTEM_ALERTS_CHANNEL_ID",
+          "mode": "id"
         },
         "text": "=🚨 *System Error Alert*\n\n*Severity:* {{ $('Analyze Error').first().json.severity.toUpperCase() }}\n*Error Type:* {{ $('Analyze Error').first().json.error_type }}\n\n*Workflow:* {{ $('Analyze Error').first().json.workflow }}\n*Node:* {{ $('Analyze Error').first().json.node }}\n*Lead ID:* {{ $('Analyze Error').first().json.lead_id || 'N/A' }}\n*Execution ID:* {{ $('Analyze Error').first().json.execution_id || 'N/A' }}\n\n*Error Details:*\n{{ $('Analyze Error').first().json.error }}\n\n*Time:* {{ $('Analyze Error').first().json.created_at }}",
         "otherOptions": {
@@ -194,22 +190,21 @@
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.3,
       "position": [
-        0,
-        0
+        640,
+        -288
       ],
-      "id": "784f8321-99bb-4168-a2dd-3669b7391c02",
-      "name": "Notify Team",
-      "webhookId": "5c6b38d5-208a-4bfc-8689-c296f85fc7e8"
+      "id": "cac9db79-10ef-45b0-9887-607e18b756a4",
+      "name": "Notify Team"
     },
     {
       "parameters": {
         "select": "channel",
         "channelId": {
           "__rl": true,
-          "mode": "list",
-          "value": ""
+          "value": "YOUR_SYSTEM_ALERTS_CHANNEL_ID",
+          "mode": "id"
         },
-        "text": "=🚨 *CRITICAL — Error Logging Failed*\n\nThe system failed to record an error in the CRM.\n\n*Original Workflow:* {{ $('Analyze Error').first().json.workflow }}\n*Original Node:* {{ $('Analyze Error').first().json.node }}\n*Lead ID:* {{ $('Analyze Error').first().json.lead_id || 'N/A' }}\n*Execution ID:* {{ $('Analyze Error').first().json.execution_id || 'N/A' }}\n\n*Original Error:*\n{{ $('Analyze Error').first().json.error }}\n\n*Logging Error:*\n{{ $json.error?.message || JSON.stringify($json.error || 'Unknown error') }}\n\n*Time:* {{ $now.toISO() }}",
+        "text": "=🚨 *CRITICAL — Error Logging Failed*\n\nThe system failed to record an error in the CRM.\n\n*Original Workflow:* {{ $('Analyze Error').first().json.workflow }}\n*Original Node:* {{ $('Analyze Error').first().json.node }}\n*Lead ID:* {{ $('Analyze Error').first().json.lead_id || 'N/A' }}\n*Execution ID:* {{ $('Analyze Error').first().json.execution_id || 'N/A' }}\n\n*Original Error:*\n{{ $('Analyze Error').first().json.error }}\n\n*Logging Error:*\n{{ $json.error?.message || JSON.stringify($json.error || 'Unknown error') }}\n\n*Time:* {{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}",
         "otherOptions": {
           "includeLinkToWorkflow": false
         }
@@ -217,23 +212,21 @@
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.3,
       "position": [
-        0,
-        320
+        640,
+        32
       ],
-      "id": "63304dec-4c1c-40de-beb3-bb566e21b242",
-      "name": "Notify Logging Failure",
-      "webhookId": "0b7f7303-50e7-49ef-b47b-06ff78ed300e",
-      "disabled": true
+      "id": "d6375d9e-9400-44fb-a0cd-b60d11462ad0",
+      "name": "Notify Logging Failure"
     },
     {
       "parameters": {},
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
-        0,
-        176
+        640,
+        -112
       ],
-      "id": "afdae9bb-5f04-4b7e-8355-9ff2300aee41",
+      "id": "b2646d09-01c9-49ea-a226-3af8865482b7",
       "name": "No Operation, do nothing"
     },
     {
@@ -253,10 +246,10 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        -928,
-        592
+        -288,
+        304
       ],
-      "id": "a62f0620-2892-4d5f-9499-922c870cd69d",
+      "id": "b40b4df8-584a-4114-a715-a674d977e684",
       "name": "Weekly Schedule"
     },
     {
@@ -264,10 +257,10 @@
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        -928,
-        800
+        -288,
+        512
       ],
-      "id": "480157d5-e88b-4d64-a033-ea5577408056",
+      "id": "dd3a4aa6-3dbc-4653-9922-db5d0ed8585f",
       "name": "Manual Test",
       "disabled": true
     },
@@ -275,7 +268,7 @@
       "parameters": {
         "documentId": {
           "__rl": true,
-          "value": "YOUR_GOOGLE_SHEET_ID",
+          "value": "YOUR_CRM_SPREADSHEET_ID",
           "mode": "id"
         },
         "sheetName": {
@@ -288,10 +281,10 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        -448,
-        592
+        192,
+        304
       ],
-      "id": "df78f9fb-6e55-4484-84d1-aa340b757826",
+      "id": "12c6f0ce-6695-4317-9dfb-5d920ba35122",
       "name": "Get Leads",
       "executeOnce": true,
       "alwaysOutputData": true,
@@ -303,7 +296,7 @@
       "parameters": {
         "documentId": {
           "__rl": true,
-          "value": "YOUR_GOOGLE_SHEET_ID",
+          "value": "YOUR_CRM_SPREADSHEET_ID",
           "mode": "id"
         },
         "sheetName": {
@@ -316,10 +309,10 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        -208,
-        592
+        432,
+        304
       ],
-      "id": "393b9379-d396-4c30-bab5-5bcba6f3fa81",
+      "id": "64578836-84cb-4b2e-9d9b-794c51389be8",
       "name": "Get Messages",
       "executeOnce": true,
       "alwaysOutputData": true,
@@ -331,7 +324,7 @@
       "parameters": {
         "documentId": {
           "__rl": true,
-          "value": "YOUR_GOOGLE_SHEET_ID",
+          "value": "YOUR_CRM_SPREADSHEET_ID",
           "mode": "id"
         },
         "sheetName": {
@@ -344,10 +337,10 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        32,
-        592
+        672,
+        304
       ],
-      "id": "470328b0-06a1-4ae5-a17b-294247ff92ae",
+      "id": "acdf84fa-fea1-42af-b28f-2a67195ab92e",
       "name": "Get Deals",
       "executeOnce": true,
       "alwaysOutputData": true,
@@ -359,7 +352,7 @@
       "parameters": {
         "documentId": {
           "__rl": true,
-          "value": "YOUR_GOOGLE_SHEET_ID",
+          "value": "YOUR_CRM_SPREADSHEET_ID",
           "mode": "id"
         },
         "sheetName": {
@@ -372,10 +365,10 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        272,
-        592
+        912,
+        304
       ],
-      "id": "39c76746-b8dd-4b9c-8d34-5c2e5ff514d9",
+      "id": "e3660643-7650-4fa6-aeb3-5c07b61c97c8",
       "name": "Get Suppression",
       "executeOnce": true,
       "alwaysOutputData": true,
@@ -387,7 +380,7 @@
       "parameters": {
         "documentId": {
           "__rl": true,
-          "value": "YOUR_GOOGLE_SHEET_ID",
+          "value": "YOUR_CRM_SPREADSHEET_ID",
           "mode": "id"
         },
         "sheetName": {
@@ -400,10 +393,10 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        512,
-        592
+        1152,
+        304
       ],
-      "id": "13b01cd8-dd3d-4870-bd88-31d679d97b0b",
+      "id": "e1c06ef9-4530-4da0-b0ea-5ff3187c2389",
       "name": "Get Errors",
       "executeOnce": true,
       "alwaysOutputData": true,
@@ -413,20 +406,20 @@
     },
     {
       "parameters": {
-        "jsCode": "const zone = 'Africa/Cairo';\nconst end = $now.setZone(zone).startOf('week');\nconst start = end.minus({weeks:1});\nconst norm = v => String(v ?? '').trim().toLowerCase();\nconst rows = name => $(name).all().map(i=>i.json).filter(r=>Object.keys(r).some(k=>k!=='row_number' && String(r[k]??'').trim()!==''));\nconst inWeek = v => {const d=DateTime.fromISO(String(v??''),{zone}); return d.isValid && d.toMillis()>=start.toMillis() && d.toMillis()<end.toMillis();};\nconst leads=rows('Get Leads'), messages=rows('Get Messages'), deals=rows('Get Deals'), suppression=rows('Get Suppression'), errors=rows('Get Errors');\nconst weekly = r => r.filter(x=>inWeek(x.created_at));\nconst l=weekly(leads), m=weekly(messages), e=weekly(errors);\nconst sent=m.filter(x=>norm(x.direction)==='outbound' && norm(x.status)==='sent');\nconst inbound=m.filter(x=>norm(x.direction)==='inbound');\nconst unique = r => new Set(r.map(x=>norm(x.lead_id)).filter(Boolean));\nconst contacted=unique(sent), replied=unique(inbound);\nconst overlap=[...replied].filter(id=>contacted.has(id)).length;\nconst rate=contacted.size ? (100*overlap/contacted.size).toFixed(1)+'%' : 'N/A';\nconst countCat = c => l.filter(x=>norm(x.category)===c).length;\nconst hot=countCat('hot'),warm=countCat('warm'),cold=countCat('cold');\nconst datedCount = r => r.length && !r.some(x=>Object.hasOwn(x,'created_at')) ? 'N/A' : weekly(r).length;\nconst esc=v=>String(v??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));\nconst metric=(label,value)=>`<td width=\"50%\" style=\"padding:8px\"><table width=\"100%\" role=\"presentation\" style=\"background:#f1f5f9;border-radius:10px\"><tr><td style=\"padding:18px\"><div style=\"font-size:12px;color:#475569\">${esc(label)}</div><div style=\"font-size:30px;font-weight:bold;color:#0f172a\">${esc(value)}</div></td></tr></table></td>`;\nconst pair=(a,b,c,d)=>`<tr>${metric(a,b)}${metric(c,d)}</tr>`;\nconst line=(a,b)=>`<tr><td style=\"padding:10px;border-bottom:1px solid #e2e8f0\">${esc(a)}</td><td align=\"right\" style=\"padding:10px;border-bottom:1px solid #e2e8f0;font-weight:bold\">${esc(b)}</td></tr>`;\nconst section=(title,body)=>`<h2 style=\"font-size:17px;color:#0f172a;margin:26px 0 8px\">${esc(title)}</h2><table width=\"100%\" style=\"border-collapse:collapse;font-size:14px\">${body}</table>`;\nconst types={}; for(const x of e){const k=String(x.error_type||x.workflow||'Unclassified');types[k]=(types[k]||0)+1;}\nconst period=start.toFormat('dd LLL yyyy')+' – '+end.minus({days:1}).toFormat('dd LLL yyyy');\nconst html=`<div style=\"background:#e8eef5;padding:20px 8px;font-family:Arial,sans-serif;color:#334155\"><table role=\"presentation\" width=\"100%\" style=\"max-width:680px;margin:auto;background:#fff;border-radius:14px\" cellspacing=\"0\"><tr><td style=\"background:#10243e;color:white;padding:28px;border-radius:14px 14px 0 0\"><div style=\"font-size:11px;letter-spacing:2px;color:#7dd3fc\">B2B LEAD GENERATION &amp; OUTREACH</div><h1 style=\"font-size:26px;margin:12px 0\">Weekly Performance Report</h1><div style=\"color:#cbd5e1\">${period} · Cairo time</div></td></tr><tr><td style=\"padding:20px\"><table width=\"100%\" role=\"presentation\">${pair('New leads',l.length,'Emails sent',sent.length)}${pair('Leads replying',replied.size,'Same-week reply rate',rate)}${pair('Deals created',datedCount(deals),'System errors',e.length)}</table>${section('01 / Lead qualification',line('Hot',hot)+line('Warm',warm)+line('Cold',cold)+line('Other / unclassified',l.length-hot-warm-cold))}${section('02 / Outreach & engagement',line('Initial emails',sent.filter(x=>Number(x.step)===1).length)+line('First follow-ups',sent.filter(x=>Number(x.step)===2).length)+line('Final follow-ups',sent.filter(x=>Number(x.step)===3).length)+line('Unique leads contacted',contacted.size)+line('Inbound messages',inbound.length)+line('Contacted leads replying in same week',overlap))}${section('03 / Sales & compliance',line('Deal records created',datedCount(deals))+line('Suppression records added',datedCount(suppression))+line('Current suppression records (all time)',suppression.length))}${section('04 / System health',line('Total errors',e.length)+line('High / critical',e.filter(x=>['high','critical'].includes(norm(x.severity))).length)+Object.entries(types).sort((a,b)=>b[1]-a[1]).map(([k,v])=>line(k,v)).join(''))}<p style=\"font-size:12px;color:#64748b;line-height:1.6\">Reporting window: previous completed Monday–Sunday. Reply rate counts unique leads contacted and replying within that same week, not all historical replies. Lead categories reflect current CRM values. Deal and suppression counts use created_at where available; N/A means the timestamp field is unavailable. Suppression records are not necessarily unsubscribes.</p><p><a style=\"color:#0369a1\" href=\"https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit\">Open CRM dashboard</a></p></td></tr><tr><td style=\"background:#f1f5f9;padding:18px;text-align:center;font-size:11px;color:#64748b\">DEPI • Automated weekly pipeline report</td></tr></table></div>`;\nconst recipient=$('Report Settings').first().json.recipient;\nif(!recipient || recipient==='YOUR_EMAIL@example.com') throw new Error('Set the report recipient in Report Settings before sending.');\nreturn [{json:{recipient,subject:'Weekly Pipeline Report | '+period,html}}];"
+        "jsCode": "const zone = 'Africa/Cairo';\nconst end = $now.setZone(zone).startOf('week');\nconst start = end.minus({ weeks: 1 });\n\nconst norm = v => String(v ?? '').trim().toLowerCase();\n\nconst rows = name => $(name).all()\n  .map(i => i.json)\n  .filter(r => Object.keys(r).some(\n    k => k !== 'row_number' && String(r[k] ?? '').trim() !== ''\n  ));\n\nconst inWeek = v => {\n  const d = DateTime.fromISO(String(v ?? ''), { zone });\n  return d.isValid &&\n    d.toMillis() >= start.toMillis() &&\n    d.toMillis() < end.toMillis();\n};\n\n// Load CRM data\nconst leads = rows('Get Leads');\nconst messages = rows('Get Messages');\nconst deals = rows('Get Deals');\nconst suppression = rows('Get Suppression');\nconst errors = rows('Get Errors');\n\n// Filter weekly records\nconst weekly = r => r.filter(x => inWeek(x.created_at));\n\nconst l = weekly(leads);\nconst m = weekly(messages);\nconst e = weekly(errors);\n\n// Outreach metrics\nconst sent = m.filter(x =>\n  norm(x.direction) === 'outbound' &&\n  norm(x.status) === 'sent'\n);\n\nconst inbound = m.filter(x =>\n  norm(x.direction) === 'inbound'\n);\n\nconst unique = r => new Set(\n  r.map(x => norm(x.lead_id)).filter(Boolean)\n);\n\nconst contacted = unique(sent);\nconst replied = unique(inbound);\n\nconst overlap = [...replied]\n  .filter(id => contacted.has(id)).length;\n\nconst rate = contacted.size\n  ? (100 * overlap / contacted.size).toFixed(1) + '%'\n  : 'N/A';\n\n// Qualification metrics\nconst countCat = c => l.filter(\n  x => norm(x.category) === c\n).length;\n\nconst hot = countCat('hot');\nconst warm = countCat('warm');\nconst cold = countCat('cold');\n\nconst datedCount = r =>\n  r.length && !r.some(x => Object.hasOwn(x, 'created_at'))\n    ? 'N/A'\n    : weekly(r).length;\n\n// HTML escaping\nconst esc = v => String(v ?? '').replace(\n  /[&<>\"']/g,\n  c => ({\n    '&': '&amp;',\n    '<': '&lt;',\n    '>': '&gt;',\n    '\"': '&quot;',\n    \"'\": '&#39;'\n  }[c])\n);\n\n// HTML components\nconst metric = (label, value) => `\n  <td width=\"50%\" style=\"padding:8px\">\n    <table width=\"100%\" role=\"presentation\"\n      style=\"background:#f1f5f9;border-radius:10px\">\n      <tr>\n        <td style=\"padding:18px\">\n          <div style=\"font-size:12px;color:#475569\">\n            ${esc(label)}\n          </div>\n          <div style=\"font-size:30px;font-weight:bold;color:#0f172a\">\n            ${esc(value)}\n          </div>\n        </td>\n      </tr>\n    </table>\n  </td>\n`;\n\nconst pair = (a, b, c, d) =>\n  `<tr>${metric(a, b)}${metric(c, d)}</tr>`;\n\nconst line = (a, b) => `\n  <tr>\n    <td style=\"padding:10px;border-bottom:1px solid #e2e8f0\">\n      ${esc(a)}\n    </td>\n    <td align=\"right\"\n      style=\"padding:10px;border-bottom:1px solid #e2e8f0;font-weight:bold\">\n      ${esc(b)}\n    </td>\n  </tr>\n`;\n\nconst section = (title, body) => `\n  <h2 style=\"font-size:17px;color:#0f172a;margin:26px 0 8px\">\n    ${esc(title)}\n  </h2>\n  <table width=\"100%\"\n    style=\"border-collapse:collapse;font-size:14px\">\n    ${body}\n  </table>\n`;\n\n// Error breakdown\nconst types = {};\n\nfor (const x of e) {\n  const k = String(\n    x.error_type || x.workflow || 'Unclassified'\n  );\n\n  types[k] = (types[k] || 0) + 1;\n}\n\n// Reporting period\nconst period =\n  start.toFormat('dd LLL yyyy') +\n  ' – ' +\n  end.minus({ days: 1 }).toFormat('dd LLL yyyy');\n\n// Build weekly HTML report\nconst html = `\n<div style=\"background:#e8eef5;padding:20px 8px;font-family:Arial,sans-serif;color:#334155\">\n\n  <table role=\"presentation\" width=\"100%\"\n    style=\"max-width:680px;margin:auto;background:#fff;border-radius:14px\"\n    cellspacing=\"0\">\n\n    <tr>\n      <td style=\"background:#10243e;color:white;padding:28px;border-radius:14px 14px 0 0\">\n\n        <div style=\"font-size:11px;letter-spacing:2px;color:#7dd3fc\">\n          B2B LEAD GENERATION &amp; OUTREACH\n        </div>\n\n        <h1 style=\"font-size:26px;margin:12px 0\">\n          Weekly Performance Report\n        </h1>\n\n        <div style=\"color:#cbd5e1\">\n          ${period} · Cairo time\n        </div>\n\n      </td>\n    </tr>\n\n    <tr>\n      <td style=\"padding:20px\">\n\n        <table width=\"100%\" role=\"presentation\">\n\n          ${pair(\n            'New leads', l.length,\n            'Emails sent', sent.length\n          )}\n\n          ${pair(\n            'Leads replying', replied.size,\n            'Same-week reply rate', rate\n          )}\n\n          ${pair(\n            'Deals created', datedCount(deals),\n            'System errors', e.length\n          )}\n\n        </table>\n\n        ${section(\n          '01 / Lead qualification',\n          line('Hot', hot) +\n          line('Warm', warm) +\n          line('Cold', cold) +\n          line('Other / unclassified', l.length - hot - warm - cold)\n        )}\n\n        ${section(\n          '02 / Outreach & engagement',\n          line(\n            'Initial emails',\n            sent.filter(x => Number(x.step) === 1).length\n          ) +\n          line(\n            'First follow-ups',\n            sent.filter(x => Number(x.step) === 2).length\n          ) +\n          line(\n            'Final follow-ups',\n            sent.filter(x => Number(x.step) === 3).length\n          ) +\n          line('Unique leads contacted', contacted.size) +\n          line('Inbound messages', inbound.length) +\n          line('Contacted leads replying in same week', overlap)\n        )}\n\n        ${section(\n          '03 / Sales & compliance',\n          line('Deal records created', datedCount(deals)) +\n          line('Suppression records added', datedCount(suppression)) +\n          line('Current suppression records (all time)', suppression.length)\n        )}\n\n        ${section(\n          '04 / System health',\n          line('Total errors', e.length) +\n          line(\n            'High / critical',\n            e.filter(x =>\n              ['high', 'critical'].includes(norm(x.severity))\n            ).length\n          ) +\n          Object.entries(types)\n            .sort((a, b) => b[1] - a[1])\n            .map(([k, v]) => line(k, v))\n            .join('')\n        )}\n\n        <p style=\"font-size:12px;color:#64748b;line-height:1.6\">\n          Reporting window: previous completed Monday–Sunday.\n          Reply rate counts unique leads contacted and replying\n          within that same week, not all historical replies.\n          Lead categories reflect current CRM values.\n          Deal and suppression counts use created_at where available;\n          N/A means the timestamp field is unavailable.\n          Suppression records are not necessarily unsubscribes.\n        </p>\n\n        <p>\n          <a style=\"color:#0369a1\"\n            href=\"https://docs.google.com/spreadsheets/d/1OV8gEmg6ZQno_EPiDbJvoUlgHQHJTFT-D1CLUIZqQ1A/edit\">\n            Open CRM dashboard\n          </a>\n        </p>\n\n      </td>\n    </tr>\n\n    <tr>\n      <td style=\"background:#f1f5f9;padding:18px;text-align:center;font-size:11px;color:#64748b\">\n        DEPI • Automated weekly pipeline report\n      </td>\n    </tr>\n\n  </table>\n</div>\n`;\n\n// Report recipient\nconst recipient = 'reports@example.com';\n\n// Final output\nreturn [{\n  json: {\n    recipient,\n    subject: 'Weekly Pipeline Report | ' + period,\n    html\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        752,
-        592
+        1392,
+        304
       ],
-      "id": "f96544f8-9ff9-42ba-8bd1-f9d2ef0fb965",
+      "id": "08467934-0266-4a50-805e-98b24a7be384",
       "name": "Calculate KPIs and Build HTML"
     },
     {
       "parameters": {
-        "sendTo": "YOUR_EMAIL@example.com",
+        "sendTo": "reports@example.com",
         "subject": "={{ $json.subject }}",
         "message": "={{ $json.html }}",
         "options": {
@@ -436,12 +429,11 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        992,
-        592
+        1632,
+        304
       ],
-      "id": "1efa7c1a-184b-4288-9dc7-eeb33dc3c1e5",
-      "name": "Send Weekly Report",
-      "webhookId": "8fb1611f-5110-4cc8-9cba-6c72f8140b5a"
+      "id": "b5fc1fae-5041-4181-83eb-786026ed384e",
+      "name": "Send Weekly Report"
     },
     {
       "parameters": {
@@ -453,22 +445,21 @@
           ]
         }
       },
-      "id": "261e0372-fd75-40b6-a157-491a7bed2226",
+      "id": "1a41da2d-1089-4835-bdd3-693f2ce234f4",
       "name": "Follow-up Schedule",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        -944,
-        1040
+        -304,
+        752
       ]
     },
     {
       "parameters": {
         "documentId": {
           "__rl": true,
-          "value": "YOUR_GOOGLE_SHEET_ID",
-          "mode": "list",
-          "cachedResultName": "CRM"
+          "value": "YOUR_CRM_SPREADSHEET_ID",
+          "mode": "id"
         },
         "sheetName": {
           "__rl": true,
@@ -477,13 +468,13 @@
         },
         "options": {}
       },
-      "id": "63ae4b82-221a-4ae1-b751-930b5a9b6c2b",
+      "id": "fdae6583-dc01-4324-87b7-124f9f365dd9",
       "name": "Scheduler Get Leads",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        -704,
-        1040
+        -64,
+        752
       ],
       "alwaysOutputData": true,
       "executeOnce": true
@@ -492,25 +483,23 @@
       "parameters": {
         "documentId": {
           "__rl": true,
-          "value": "YOUR_GOOGLE_SHEET_ID",
-          "mode": "list",
-          "cachedResultName": "CRM"
+          "value": "YOUR_CRM_SPREADSHEET_ID",
+          "mode": "id"
         },
         "sheetName": {
           "__rl": true,
-          "value": 116817207,
-          "mode": "list",
-          "cachedResultName": "Messages"
+          "value": "Messages",
+          "mode": "name"
         },
         "options": {}
       },
-      "id": "9ea51342-52cc-456b-b557-85f8422f28db",
+      "id": "f420333f-4e21-4a19-b170-6b75a31113a1",
       "name": "Scheduler Get Messages",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        -464,
-        1040
+        176,
+        752
       ],
       "alwaysOutputData": true,
       "executeOnce": true
@@ -519,25 +508,23 @@
       "parameters": {
         "documentId": {
           "__rl": true,
-          "value": "YOUR_GOOGLE_SHEET_ID",
-          "mode": "list",
-          "cachedResultName": "CRM"
+          "value": "YOUR_CRM_SPREADSHEET_ID",
+          "mode": "id"
         },
         "sheetName": {
           "__rl": true,
-          "value": 1250275021,
-          "mode": "list",
-          "cachedResultName": "Suppression"
+          "value": "Suppression",
+          "mode": "name"
         },
         "options": {}
       },
-      "id": "020876fb-4694-4f6c-8543-ae9b8986e0f0",
+      "id": "9ca77393-acb1-4e58-a691-8a0100f05e9a",
       "name": "Scheduler Get Suppression",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        -224,
-        1040
+        416,
+        752
       ],
       "alwaysOutputData": true,
       "executeOnce": true
@@ -546,13 +533,13 @@
       "parameters": {
         "jsCode": "const norm = v => String(v ?? '').trim().toLowerCase();\nconst rows = name => $(name).all().map(i => i.json);\nconst leads = rows('Scheduler Get Leads');\nconst messages = rows('Scheduler Get Messages');\nconst suppressed = new Set(rows('Scheduler Get Suppression').map(r => norm(r.email)).filter(Boolean));\nconst now = $now.setZone('Africa/Cairo');\n\nconst history = new Map();\n\nfor (const m of messages) {\n  const id = String(m.lead_id ?? '').trim();\n  if (!id) continue;\n  if (!history.has(id)) history.set(id, []);\n  history.get(id).push(m);\n}\n\nconst seen = new Set();\nconst result = [];\n\nfor (const l of leads) {\n  const id = String(l.lead_id ?? '').trim();\n  const email = norm(l.email);\n  const sequence = norm(l.sequence_status);\n\n  if (!id || seen.has(id) || !email || suppressed.has(email)) continue;\n\n  if (!['active', 'deferred'].includes(sequence)) continue;\n\n  if (['replied','interested','opted_out','not_interested','rejected','unsubscribed','error','no_response'].includes(norm(l.status))) continue;\n\n  const raw = String(l.next_followup ?? '').trim();\n  if (!raw) continue;\n\n  let due = DateTime.fromFormat(raw, 'yyyy-MM-dd H:mm:ss', {zone:'Africa/Cairo'});\n\n  if (!due.isValid) due = DateTime.fromFormat(raw, 'yyyy-MM-dd H:mm', {zone:'Africa/Cairo'});\n  if (!due.isValid) due = DateTime.fromISO(raw, {zone:'Africa/Cairo'});\n\n  if (!due.isValid || due.toMillis() > now.toMillis()) continue;\n\n  const h = history.get(id) ?? [];\n\n  // Stop on real replies, except Out of Office\n  if (h.some(m =>\n    norm(m.direction) === 'inbound' &&\n    norm(m.intent) !== 'out_of_office'\n  )) continue;\n\n  if (h.some(m => norm(m.status) === 'needs_review' && norm(m['reviewed?'] ?? m[' reviewed?']) !== 'true')) continue;\n\n  const sent = h.filter(m => norm(m.direction) === 'outbound' && norm(m.status) === 'sent');\n\n  const steps = [...new Set(sent.map(m => Number(m.step)))].sort((a,b)=>a-b);\n\n  if (steps.some((s,i)=>s !== i+1) || sent.length !== steps.length || steps.length >= 3) continue;\n\n  if (sequence === 'active' && steps.length === 0) continue;\n\n  if (!String(l.recommended_service ?? '').trim()) continue;\n\n  seen.add(id);\n\n  result.push({json:{...l, lead_id:id, email, is_followup:steps.length > 0}});\n}\n\nreturn result;"
       },
-      "id": "2cb38bd5-586d-452a-ae16-5351f359972f",
+      "id": "ff393a07-4df6-4ff0-8bbf-0b7d6ecedf3d",
       "name": "Filter Eligible Leads",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        16,
-        1040
+        656,
+        752
       ],
       "alwaysOutputData": false
     },
@@ -560,22 +547,21 @@
       "parameters": {
         "options": {}
       },
-      "id": "920b4d58-5180-40e0-baef-e6283a499d83",
+      "id": "f72b6659-c2cd-4865-88a7-738626b84455",
       "name": "Loop Scheduled Leads",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
       "position": [
-        256,
-        1040
+        896,
+        752
       ]
     },
     {
       "parameters": {
         "workflowId": {
           "__rl": true,
-          "value": "YOUR_IMPORTED_WORKFLOW_ID",
-          "mode": "id",
-          "cachedResultName": "Outreach Engine"
+          "value": "YOUR_GRADUATION_PROJECT_M04__WORKFLOW_ID",
+          "mode": "id"
         },
         "workflowInputs": {
           "mappingMode": "defineBelow",
@@ -590,13 +576,13 @@
           "waitForSubWorkflow": true
         }
       },
-      "id": "6a6e9955-1247-4cd4-9e4b-804d36f9c495",
+      "id": "7a3925cc-0e08-4eeb-aeeb-5e096248223e",
       "name": "Execute Scheduled M04",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.3,
       "position": [
-        496,
-        1168
+        1136,
+        880
       ],
       "alwaysOutputData": true,
       "onError": "continueRegularOutput"
@@ -829,14 +815,14 @@
       ]
     }
   },
-  "active": true,
+  "active": false,
   "settings": {
     "executionOrder": "v1",
-    "binaryMode": "separate"
-  },
-  "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "cc5d369df4a3e038aa1bc698abdb8a6b493abcefde4ee0ee28525eefde5c7b75"
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Africa/Cairo",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
   },
   "nodeGroups": [],
   "tags": []
